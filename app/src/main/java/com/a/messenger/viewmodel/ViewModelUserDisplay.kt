@@ -3,6 +3,7 @@ package com.a.messenger.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.a.messenger.action.ActionUserDisplay
+import com.a.messenger.navigation.RoutePage
 import com.a.messenger.repository.RepositoryUser
 import com.a.messenger.repository.ResponseUser
 import com.a.messenger.state.StateUserDisplay
@@ -19,8 +20,10 @@ import kotlinx.coroutines.launch
 class ViewModelUserDisplay(
     private val repositoryUser: RepositoryUser
 ): ViewModel() {
+    private val _navigate = MutableSharedFlow<RoutePage>(replay = 1)
+    val navigate = _navigate.asSharedFlow()
 
-    private val _snackBarMessage = MutableSharedFlow<String>()
+    private val _snackBarMessage = MutableSharedFlow<String>(replay = 1)
     val snackBarMessage = _snackBarMessage.asSharedFlow()
 
     private val _state = MutableStateFlow(StateUserDisplay())
@@ -57,6 +60,7 @@ class ViewModelUserDisplay(
                 when (setUserDisplayResult) {
                     is ResponseUser.Success -> {
                         _snackBarMessage.emit(setUserDisplayResult.successMessage)
+                        _navigate.emit(RoutePage.PagerMain)
                     }
                     is ResponseUser.Failed -> {
                         _snackBarMessage.emit(setUserDisplayResult.failedMessage)

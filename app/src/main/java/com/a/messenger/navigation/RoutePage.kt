@@ -16,4 +16,13 @@ sealed interface RoutePage: NavKey {
 
     @Serializable
     data object PageUserName: RoutePage, NavKey
+
+    @Serializable
+    data object PageUserDisplay: RoutePage, NavKey
+
+    @Serializable
+    data object PagerMain: RoutePage, NavKey
+
+    @Serializable
+    data object PageSearchUser: RoutePage, NavKey
 }

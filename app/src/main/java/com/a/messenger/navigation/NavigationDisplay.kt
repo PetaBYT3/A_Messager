@@ -9,10 +9,13 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.a.messenger.page.PageSearchUser
 import com.a.messenger.page.PageSignIn
 import com.a.messenger.page.PageSignUp
 import com.a.messenger.page.PageSplash
+import com.a.messenger.page.PageUserDisplay
 import com.a.messenger.page.PageUserName
+import com.a.messenger.page.PagerMain
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 
@@ -26,6 +29,8 @@ fun NavigationDisplay() {
                     subclass(RoutePage.PageSignIn::class, RoutePage.PageSignIn.serializer())
                     subclass(RoutePage.PageSignUp::class, RoutePage.PageSignUp.serializer())
                     subclass(RoutePage.PageUserName::class, RoutePage.PageUserName.serializer())
+                    subclass(RoutePage.PageUserDisplay::class, RoutePage.PageUserDisplay.serializer())
+                    subclass(RoutePage.PagerMain::class, RoutePage.PagerMain.serializer())
                 }
             }
         },
@@ -60,6 +65,27 @@ fun NavigationDisplay() {
                 is RoutePage.PageUserName -> {
                     NavEntry(navKey) {
                         PageUserName(
+                            backStack = backStack
+                        )
+                    }
+                }
+                is RoutePage.PageUserDisplay -> {
+                    NavEntry(navKey) {
+                        PageUserDisplay(
+                            backStack = backStack
+                        )
+                    }
+                }
+                is RoutePage.PagerMain -> {
+                    NavEntry(navKey) {
+                        PagerMain(
+                            backStack = backStack
+                        )
+                    }
+                }
+                is RoutePage.PageSearchUser -> {
+                    NavEntry(navKey) {
+                        PageSearchUser(
                             backStack = backStack
                         )
                     }

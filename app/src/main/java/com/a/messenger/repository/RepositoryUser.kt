@@ -25,7 +25,6 @@ sealed class ResponseUser {
 }
 
 class RepositoryUser {
-
     private val firebaseAuth = FirebaseAuth.getInstance()
     private val firebaseFirestore = FirebaseFirestore.getInstance()
     private val userCollection = "userCollection"
@@ -52,6 +51,26 @@ class RepositoryUser {
                 }
 
             awaitClose { userDataListener.remove() }
+        }.flowOn(Dispatchers.IO)
+    }
+
+    fun getUserByUserName(
+        searchText: String
+    ): Flow<List<DataClassUser>> {
+        return flow {
+            try {
+                val searchUserResult = firebaseFirestore
+                    .collection(userCollection)
+                    .orderBy("userName")
+                    .startAt(searchText.lowercase())
+                    .endAt(searchText.lowercase() + "\uf8ff")
+                    .get()
+                    .await()
+
+                emit(searchUserResult.toObjects(DataClassUser::class.java))
+            } catch (e: Exception) {
+                emit(emptyList())
+            }
         }.flowOn(Dispatchers.IO)
     }
 

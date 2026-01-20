@@ -3,6 +3,7 @@ package com.a.messenger.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.a.messenger.action.ActionSignIn
+import com.a.messenger.navigation.RoutePage
 import com.a.messenger.repository.RepositoryAuth
 import com.a.messenger.repository.ResponseAuth
 import com.a.messenger.state.StateSignIn
@@ -19,7 +20,10 @@ import kotlinx.coroutines.launch
 class ViewModelSignIn(
     private val repositoryAuth: RepositoryAuth
 ): ViewModel() {
-    private val _snackBarMessage = MutableSharedFlow<String>()
+    private val _navigate = MutableSharedFlow<RoutePage>(replay = 1)
+    val navigate = _navigate.asSharedFlow()
+
+    private val _snackBarMessage = MutableSharedFlow<String>(replay = 1)
     val snackBarMessage = _snackBarMessage.asSharedFlow()
 
     private val _state = MutableStateFlow(StateSignIn())
@@ -58,6 +62,7 @@ class ViewModelSignIn(
                 when (signInResult) {
                     is ResponseAuth.Success -> {
                         _snackBarMessage.emit(signInResult.successMessage)
+                        _navigate.emit(RoutePage.PagerMain)
                     }
                     is ResponseAuth.Failed -> {
                         _snackBarMessage.emit(signInResult.failedMessage)

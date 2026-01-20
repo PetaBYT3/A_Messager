@@ -2,6 +2,7 @@
 
 package com.a.messenger.page
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
@@ -37,10 +39,11 @@ fun PageSplash(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.userAuth) {
+        delay(2_500)
         when {
             state.userAuth != null -> {
                 backStack.clear()
-                backStack.add(RoutePage.PageSignIn)
+                backStack.add(RoutePage.PagerMain)
             }
             else -> {
                 backStack.clear()
@@ -86,7 +89,9 @@ private fun Content(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = generalPadding)
+            .padding(horizontal = generalPadding),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         LoadingIndicator()
     }

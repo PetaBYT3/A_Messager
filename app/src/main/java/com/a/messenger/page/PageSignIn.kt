@@ -56,7 +56,14 @@ fun PageSignIn(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(viewModel.navigate) {
+        viewModel.navigate.collect { routePage ->
+            backStack.clear()
+            backStack.add(routePage)
+        }
+    }
+
+    LaunchedEffect(viewModel.snackBarMessage) {
         viewModel.snackBarMessage.collect { snackBarMessage ->
             snackBarHostState.showSnackbar(
                 message = snackBarMessage,
