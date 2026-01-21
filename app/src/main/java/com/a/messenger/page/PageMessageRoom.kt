@@ -171,7 +171,14 @@ private fun Content(
                             modifier = Modifier
                                 .fillMaxWidth(),
                             shape = MaterialTheme.shapes.small,
-                            onClick = {}
+                            onClick = {
+                                backStack.add(
+                                    RoutePage.PageMessageBubble(
+                                        messageRoomId = messageRoomList.messageRoomId!!,
+                                        messageRoomSenderId = messageRoomList.messageRoomSender?.userId!!
+                                    )
+                                )
+                            }
                         ) {
                             Row(
                                 modifier = Modifier

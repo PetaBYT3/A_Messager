@@ -223,8 +223,9 @@ private fun Content(
                 CustomTextContent(text = "User Name")
             }
             Spacer(modifier = Modifier.weight(1f))
-            CustomIconButton(
-                icon = Icons.Rounded.Edit,
+            CustomButton(
+                text = "Edit",
+                isLoading = false,
                 onClick = {}
             )
         }

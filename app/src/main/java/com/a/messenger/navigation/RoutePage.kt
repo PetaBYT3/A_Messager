@@ -24,5 +24,11 @@ sealed interface RoutePage: NavKey {
     data object PagerMain: RoutePage, NavKey
 
     @Serializable
+    data class PageMessageBubble(
+        val messageRoomId: String,
+        val messageRoomSenderId: String
+    ): RoutePage, NavKey
+
+    @Serializable
     data object PageSearchUser: RoutePage, NavKey
 }

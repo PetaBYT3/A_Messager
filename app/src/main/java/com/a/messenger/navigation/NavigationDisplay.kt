@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.a.messenger.page.PageMessageBubble
 import com.a.messenger.page.PageSearchUser
 import com.a.messenger.page.PageSignIn
 import com.a.messenger.page.PageSignUp
@@ -79,6 +80,15 @@ fun NavigationDisplay() {
                 is RoutePage.PagerMain -> {
                     NavEntry(navKey) {
                         PagerMain(
+                            backStack = backStack
+                        )
+                    }
+                }
+                is RoutePage.PageMessageBubble -> {
+                    NavEntry(navKey) {
+                        PageMessageBubble(
+                            messageRoomId = navKey.messageRoomId,
+                            messageRoomSenderId = navKey.messageRoomSenderId,
                             backStack = backStack
                         )
                     }

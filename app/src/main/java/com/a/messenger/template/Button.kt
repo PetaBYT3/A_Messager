@@ -46,7 +46,6 @@ fun CustomButton(
 ) {
     Button(
         modifier = modifier
-            .fillMaxWidth()
             .height(45.dp),
         enabled = !isLoading,
         onClick = { onClick.invoke() }

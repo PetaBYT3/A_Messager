@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
@@ -24,10 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.xliiicxiv.tensor.template.generalPadding
 import kotlinx.coroutines.launch
 
 @Composable
@@ -158,8 +161,8 @@ private fun BottomBar(
             }
         ),
         NavigationBarItemList(
-            title = "Settings",
-            icon = Icons.Rounded.Settings,
+            title = "Profile",
+            icon = Icons.Rounded.Person,
             onClick = {
                 scope.launch {
                     pagerState.animateScrollToPage(2)
@@ -168,6 +171,11 @@ private fun BottomBar(
         )
     )
     NavigationBar(
+        modifier = Modifier
+            .clip(RoundedCornerShape(
+                topStart = generalPadding,
+                topEnd = generalPadding
+            )),
         content = {
             navigationBarItemList.forEachIndexed { index, navigation ->
                 NavigationBarItem(

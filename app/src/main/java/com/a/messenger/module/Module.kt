@@ -3,6 +3,7 @@ package com.a.messenger.module
 import com.a.messenger.repository.RepositoryAuth
 import com.a.messenger.repository.RepositoryMessage
 import com.a.messenger.repository.RepositoryUser
+import com.a.messenger.viewmodel.ViewModelMessageBubble
 import com.a.messenger.viewmodel.ViewModelMessageRoom
 import com.a.messenger.viewmodel.ViewModelProfile
 import com.a.messenger.viewmodel.ViewModelSearchUser
@@ -23,6 +24,7 @@ object Module {
         viewModelOf(::ViewModelUserName)
         viewModelOf(::ViewModelUserDisplay)
         viewModelOf(::ViewModelMessageRoom)
+        viewModelOf(::ViewModelMessageBubble)
         viewModelOf(::ViewModelSearchUser)
         viewModelOf(::ViewModelProfile)
     }
