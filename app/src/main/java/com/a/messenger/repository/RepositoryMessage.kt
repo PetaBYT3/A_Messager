@@ -18,6 +18,7 @@ import java.util.Date
 
 data class DataClassMessageRoom(
     val messageRoomId: String? = null,
+    val messageRoomSender: DataClassUser? = null,
     val messageRoomParticipant: List<String> = emptyList(),
     val messageRoomText: String? = null,
     val messageRoomTimeStamp: Date? = null,

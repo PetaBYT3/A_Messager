@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Abc
-import androidx.compose.material.icons.rounded.AlternateEmail
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
@@ -32,13 +31,10 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.a.messenger.action.ActionUserDisplay
-import com.a.messenger.action.ActionUserName
 import com.a.messenger.state.StateUserDisplay
-import com.a.messenger.state.StateUserName
 import com.a.messenger.viewmodel.ViewModelUserDisplay
-import com.a.messenger.viewmodel.ViewModelUserName
-import com.xliiicxiv.tensor.template.CustomButton
-import com.xliiicxiv.tensor.template.CustomIconButton
+import com.a.messenger.template.CustomButton
+import com.a.messenger.template.CustomIconButton
 import com.xliiicxiv.tensor.template.CustomTextField
 import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding

@@ -64,7 +64,7 @@ fun CustomItemList(
                         contentDescription = null
                     )
                     HorizontalSpacer()
-                    Text(text = itemIndex.title)
+                    CustomTextTitle(text = itemIndex.title)
                 }
             }
         }

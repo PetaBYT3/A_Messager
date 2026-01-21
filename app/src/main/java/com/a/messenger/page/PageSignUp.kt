@@ -6,17 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AppRegistration
 import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.ArrowBackIosNew
-import androidx.compose.material.icons.rounded.Login
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -29,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -37,8 +31,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import com.a.messenger.action.ActionSignUp
 import com.a.messenger.state.StateSignUp
 import com.a.messenger.viewmodel.ViewModelSignUp
-import com.xliiicxiv.tensor.template.CustomButton
-import com.xliiicxiv.tensor.template.CustomIconButton
+import com.a.messenger.template.CustomButton
+import com.a.messenger.template.CustomIconButton
 import com.xliiicxiv.tensor.template.CustomTextField
 import com.xliiicxiv.tensor.template.CustomTextFieldPassword
 import com.xliiicxiv.tensor.template.VerticalSpacer

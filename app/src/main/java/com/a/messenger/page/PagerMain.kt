@@ -117,6 +117,10 @@ private fun Content(
                         modifier = Modifier
                             .fillMaxSize()
                     ) {
+                        PageProfile(
+                            backStack = backStack,
+                            snackBarHostState = snackBarHostState
+                        )
                     }
                 }
             }

@@ -1,8 +1,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.xliiicxiv.tensor.template
+package com.a.messenger.template
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,7 +21,38 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.xliiicxiv.tensor.template.CustomItemList
+import com.xliiicxiv.tensor.template.HorizontalSpacer
+import com.xliiicxiv.tensor.template.SimpleItemList
+import com.xliiicxiv.tensor.template.VerticalSpacer
+import com.xliiicxiv.tensor.template.generalPadding
 import kotlinx.coroutines.launch
+
+@Composable
+fun CustomListBottomSheet(
+    itemList: List<SimpleItemList>,
+    onCancel: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
+    ModalBottomSheet(
+        sheetState = sheetState,
+        onDismissRequest = { onCancel.invoke() },
+        content = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(generalPadding)
+            ) {
+                CustomItemList(
+                    itemList = itemList
+                )
+            }
+        }
+    )
+}
 
 @Composable
 fun CustomConfirmationBottomSheet(
