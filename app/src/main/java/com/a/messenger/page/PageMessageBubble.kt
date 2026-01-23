@@ -4,6 +4,7 @@ package com.a.messenger.page
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
@@ -178,12 +180,88 @@ private fun Content(
     state: StateMessageBubble,
     onAction: (ActionMessageBubble) -> Unit
 ) {
+    val lazyListState = rememberLazyListState()
+
+    LaunchedEffect(state.messageBubbleList) {
+        if (state.messageBubbleList.isNotEmpty()) {
+            lazyListState.animateScrollToItem(state.messageBubbleList.lastIndex)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = generalPadding)
     ) {
-
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth(),
+            state = lazyListState,
+            verticalArrangement = Arrangement.spacedBy(generalPadding)
+        ) {
+            items(
+                items = state.messageBubbleList
+            ) { messageBubble ->
+                when {
+                    messageBubble.messageBubbleOwner == state.currentUserId -> {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Spacer(modifier = Modifier.fillMaxWidth(0.25f))
+                            Column(
+                                horizontalAlignment = Alignment.End
+                            ) {
+                                Card() {
+                                    Column(
+                                        modifier = Modifier
+                                            .padding(generalPadding),
+                                        horizontalAlignment = Alignment.End
+                                    ) {
+                                        CustomTextTitle(text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",)
+                                    }
+                                }
+                                Text(
+                                    modifier = Modifier
+                                        .padding(top = 5.dp),
+                                    text = messageBubble.messageBubbleTimeStamp?.toTimeString() ?: "Invalid Time",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                    messageBubble.messageBubbleOwner != state.currentUserId -> {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Start
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.Start
+                            ) {
+                                Card() {
+                                    Column(
+                                        modifier = Modifier
+                                            .padding(generalPadding),
+                                        horizontalAlignment = Alignment.Start
+                                    ) {
+                                        CustomTextTitle(text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",)
+                                    }
+                                }
+                                Text(
+                                    modifier = Modifier
+                                        .padding(top = 5.dp),
+                                    text = messageBubble.messageBubbleTimeStamp?.toTimeString() ?: "Invalid Time",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Spacer(modifier = Modifier.fillMaxWidth(0.25f))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

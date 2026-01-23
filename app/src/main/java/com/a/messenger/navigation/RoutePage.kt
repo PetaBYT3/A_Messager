@@ -31,4 +31,7 @@ sealed interface RoutePage: NavKey {
 
     @Serializable
     data object PageSearchUser: RoutePage, NavKey
+
+    @Serializable
+    data object PageEditProfile: RoutePage, NavKey
 }

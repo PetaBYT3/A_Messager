@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Camera
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
@@ -49,15 +48,15 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.a.messenger.action.ActionProfile
+import com.a.messenger.navigation.RoutePage
 import com.a.messenger.state.StateProfile
 import com.a.messenger.viewmodel.ViewModelProfile
 import com.a.messenger.template.CustomButton
-import com.a.messenger.template.CustomIconButton
 import com.a.messenger.template.CustomListBottomSheet
 import com.xliiicxiv.tensor.template.CustomTextContent
 import com.xliiicxiv.tensor.template.CustomTextTitle
 import com.xliiicxiv.tensor.template.HorizontalSpacer
-import com.xliiicxiv.tensor.template.SimpleItemList
+import com.a.messenger.template.SimpleItemList
 import com.xliiicxiv.tensor.template.generalPadding
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitMode
@@ -210,7 +209,7 @@ private fun Content(
         ) {
             Box(
                 modifier = Modifier
-                    .size(100.dp)
+                    .size(75.dp)
                     .clip(RoundedCornerShape(50))
                     .background(Color.Black)
                     .clickable(
@@ -226,7 +225,7 @@ private fun Content(
             CustomButton(
                 text = "Edit",
                 isLoading = false,
-                onClick = {}
+                onClick = { backStack.add(RoutePage.PageEditProfile) }
             )
         }
     }

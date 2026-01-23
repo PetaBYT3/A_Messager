@@ -2,6 +2,7 @@
 
 package com.a.messenger.page
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -162,7 +163,8 @@ private fun Content(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.extraLarge)
+                        .clip(RoundedCornerShape(generalPadding)),
+                    verticalArrangement = Arrangement.spacedBy(2.5.dp)
                 ) {
                     items(
                         items = state.messageRoomList,
@@ -216,12 +218,10 @@ private fun Content(
                                 }
                                 Spacer(modifier = Modifier.weight(1f))
                                 CustomTextContent(
-                                    text = messageRoomList.messageRoomTimeStamp?.toTimeString()
-                                        ?: ""
+                                    text = messageRoomList.messageRoomTimeStamp?.toTimeString() ?: ""
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(2.5.dp))
                     }
                 }
             }

@@ -113,6 +113,10 @@ private fun Content(
                         modifier = Modifier
                             .fillMaxSize()
                     ) {
+                        PageStory(
+                            backStack = backStack,
+                            snackBarHostState = snackBarHostState
+                        )
                     }
                 }
                 2 -> {

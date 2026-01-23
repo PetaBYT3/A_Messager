@@ -21,9 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.xliiicxiv.tensor.template.CustomItemList
 import com.xliiicxiv.tensor.template.HorizontalSpacer
-import com.xliiicxiv.tensor.template.SimpleItemList
 import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding
 import kotlinx.coroutines.launch

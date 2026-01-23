@@ -5,11 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.a.messenger.action.ActionMessageBubble
 import com.a.messenger.repository.RepositoryMessage
 import com.a.messenger.repository.RepositoryUser
+import com.a.messenger.repository.ResponseMessage
 import com.a.messenger.state.StateMessageBubble
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -25,6 +27,7 @@ class ViewModelMessageBubble(
     private val _state = MutableStateFlow(StateMessageBubble())
     val state = _state.onStart {
         getMessageSender()
+        getMessageBubble()
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -33,8 +36,20 @@ class ViewModelMessageBubble(
 
     private fun getMessageSender() {
         viewModelScope.launch {
-            repositoryUser.getUserById(_state.value.messageRoomSenderId).collect { getUserByIdResult ->
+            repositoryUser.getUserById(
+                userId = _state.value.messageRoomSenderId
+            ).collect { getUserByIdResult ->
                 _state.update { it.copy(messageRoomSenderData = getUserByIdResult) }
+            }
+        }
+    }
+
+    private fun getMessageBubble() {
+        viewModelScope.launch {
+            repositoryMessage.getMessageBubble(
+                messageRoomId = _state.value.messageRoomId
+            ).collect { getMessageBubbleResult ->
+                _state.update { it.copy(messageBubbleList = getMessageBubbleResult) }
             }
         }
     }
@@ -57,6 +72,23 @@ class ViewModelMessageBubble(
     }
 
     private fun buttonSendMessageBubble() {
-
+        viewModelScope.launch {
+            repositoryMessage.sendMessageBubble(
+                messageRoomId = _state.value.messageRoomId,
+                messageBubbleImage = null,
+                messageBubbleText = _state.value.textFieldMessageText
+            ).onCompletion {
+                _state.update { it.copy(textFieldMessageText = "") }
+            }.collect { sendMessageBubbleResult ->
+                when (sendMessageBubbleResult) {
+                    is ResponseMessage.Success -> {
+                        _snackBarMessage.emit(sendMessageBubbleResult.successMessage)
+                    }
+                    is ResponseMessage.Failed -> {
+                        _snackBarMessage.emit(sendMessageBubbleResult.failedMessage)
+                    }
+                }
+            }
+        }
     }
 }
