@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import com.xliiicxiv.tensor.template.generalPadding
 data class SimpleItemList(
     val icon: ImageVector,
     val title: String,
+    val isArrowVisible: Boolean,
     val onClick: () -> Unit
 )
 
@@ -67,6 +70,13 @@ fun CustomItemList(
                     )
                     HorizontalSpacer()
                     CustomTextTitle(text = itemIndex.title)
+                    Spacer(modifier = Modifier.weight(1f))
+                    if (itemIndex.isArrowVisible) {
+                        Icon(
+                            imageVector = Icons.Rounded.ArrowForward,
+                            contentDescription = null
+                        )
+                    }
                 }
             }
         }

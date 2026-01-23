@@ -110,16 +110,19 @@ fun PageProfile(
             SimpleItemList(
                 icon = Icons.Rounded.Camera,
                 title = "Take a Picture",
+                isArrowVisible = false,
                 onClick = { cameraLauncher.launch(null) }
             ),
             SimpleItemList(
                 icon = Icons.Rounded.Image,
                 title = "Browse From Gallery",
+                isArrowVisible = false,
                 onClick = { imagePicker.launch() }
             ),
             SimpleItemList(
                 icon = Icons.Rounded.Delete,
                 title = "Delete Profile Picture",
+                isArrowVisible = false,
                 onClick = {}
             )
         )

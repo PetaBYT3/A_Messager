@@ -4,6 +4,7 @@ package com.a.messenger.page
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -159,6 +160,8 @@ private fun Content(
         )
         VerticalSpacer()
         CustomButton(
+            modifier = Modifier
+                .fillMaxWidth(),
             text = "Sign Up",
             isLoading = state.isButtonSignUpLoading,
             onClick = { onAction(ActionSignUp.ButtonSignUp) }

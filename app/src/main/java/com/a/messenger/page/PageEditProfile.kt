@@ -34,6 +34,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.a.messenger.action.ActionEditProfile
 import com.a.messenger.action.ActionSearchUser
+import com.a.messenger.navigation.RoutePage
 import com.a.messenger.state.StateEditProfile
 import com.a.messenger.state.StateSearchUser
 import com.a.messenger.template.CustomIconButton
@@ -130,8 +131,6 @@ private fun Content(
     state: StateEditProfile,
     onAction: (ActionEditProfile) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
 
     Column(
@@ -144,12 +143,14 @@ private fun Content(
             SimpleItemList(
                 icon = Icons.Rounded.AlternateEmail,
                 title = state.currentUserData?.userName ?: "Unknown",
-                onClick = {}
+                isArrowVisible = true,
+                onClick = { backStack.add(RoutePage.PageUserName) }
             ),
             SimpleItemList(
                 icon = Icons.Rounded.Abc,
                 title = state.currentUserData?.userDisplay ?: "Unknown",
-                onClick = {}
+                isArrowVisible = true,
+                onClick = { backStack.add(RoutePage.PageUserDisplay) }
             ),
         )
         CustomItemList(itemList = simpleItemList)
