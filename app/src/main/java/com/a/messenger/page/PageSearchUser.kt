@@ -57,8 +57,8 @@ import com.a.messenger.action.ActionSearchUser
 import com.a.messenger.state.StateSearchUser
 import com.a.messenger.viewmodel.ViewModelSearchUser
 import com.a.messenger.template.CustomIconButton
-import com.xliiicxiv.tensor.template.CustomTextContent
-import com.xliiicxiv.tensor.template.CustomTextTitle
+import com.a.messenger.template.CustomTextContent
+import com.a.messenger.template.CustomTextTitle
 import com.xliiicxiv.tensor.template.HorizontalSpacer
 import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,25 +34,29 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import coil3.compose.AsyncImage
 import com.a.messenger.action.ActionMessageRoom
 import com.a.messenger.extension.toTimeString
 import com.a.messenger.navigation.RoutePage
 import com.a.messenger.state.StateMessageRoom
 import com.a.messenger.viewmodel.ViewModelMessageRoom
 import com.a.messenger.template.CustomIconButton
-import com.xliiicxiv.tensor.template.CustomTextContent
-import com.xliiicxiv.tensor.template.CustomTextTitle
+import com.a.messenger.template.CustomTextContent
+import com.a.messenger.template.CustomTextTitle
 import com.xliiicxiv.tensor.template.HorizontalSpacer
 import com.xliiicxiv.tensor.template.generalPadding
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.io.encoding.Base64
 
 @Composable
 fun PageMessageRoom(
@@ -192,22 +196,22 @@ private fun Content(
                                         .size(50.dp)
                                         .clip(RoundedCornerShape(50))
                                 ) {
-//                                    val stringProfilePicture = messageRoomList.messageSenderUserData?.userProfilePicture
-//                                    val modelProfilePicture = remember(stringProfilePicture) {
-//                                        when {
-//                                            !stringProfilePicture.isNullOrBlank() -> {
-//                                                Base64.decode(stringProfilePicture)
-//                                            }
-//                                            else -> null
-//                                        }
-//                                    }
-//                                    AsyncImage(
-//                                        modifier = Modifier
-//                                            .fillMaxSize(),
-//                                        model = modelProfilePicture,
-//                                        contentDescription = null,
-//                                        error = rememberVectorPainter(Icons.Rounded.Person)
-//                                    )
+                                    val stringProfilePicture = messageRoomList.messageRoomSender?.userProfilePicture
+                                    val modelProfilePicture = remember(stringProfilePicture) {
+                                        when {
+                                            !stringProfilePicture.isNullOrBlank() -> {
+                                                Base64.decode(stringProfilePicture)
+                                            }
+                                            else -> null
+                                        }
+                                    }
+                                    AsyncImage(
+                                        modifier = Modifier
+                                            .fillMaxSize(),
+                                        model = modelProfilePicture,
+                                        contentDescription = null,
+                                        error = rememberVectorPainter(Icons.Rounded.Person)
+                                    )
                                 }
                                 HorizontalSpacer()
                                 Column() {

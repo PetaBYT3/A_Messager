@@ -28,8 +28,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.xliiicxiv.tensor.template.CustomTextContent
-import com.xliiicxiv.tensor.template.CustomTextTitle
 import com.xliiicxiv.tensor.template.HorizontalSpacer
 import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding

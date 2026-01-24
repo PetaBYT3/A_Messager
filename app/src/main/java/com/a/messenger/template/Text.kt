@@ -1,4 +1,4 @@
-package com.xliiicxiv.tensor.template
+package com.a.messenger.template
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

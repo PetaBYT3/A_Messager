@@ -2,17 +2,33 @@
 
 package com.a.messenger.page
 
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.rounded.AlternateEmail
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,23 +41,34 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
 import com.a.messenger.action.ActionEditProfile
-import com.a.messenger.action.ActionSearchUser
 import com.a.messenger.navigation.RoutePage
 import com.a.messenger.state.StateEditProfile
-import com.a.messenger.state.StateSearchUser
+import com.a.messenger.template.CustomConfirmationBottomSheet
 import com.a.messenger.template.CustomIconButton
 import com.a.messenger.template.CustomItemList
+import com.a.messenger.template.CustomListBottomSheet
 import com.a.messenger.template.SimpleItemList
 import com.a.messenger.viewmodel.ViewModelEditProfile
+import com.xliiicxiv.tensor.template.HorizontalSpacer
+import com.xliiicxiv.tensor.template.ImageCropDialog
+import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.FileKitMode
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -54,12 +81,65 @@ fun PageEditProfile(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
 
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview(),
+    ) { bitMap: Bitmap? ->
+        onAction(ActionEditProfile.CapturedImage(bitMap))
+    }
+
+    val imagePicker = rememberFilePickerLauncher(
+        title = "Pick Image For Profile Picture",
+        type = FileKitType.Image,
+        mode = FileKitMode.Single,
+        onResult = { file: PlatformFile? ->
+            onAction(ActionEditProfile.PickedImage(file))
+        }
+    )
+
     Scaffold(
         backStack = backStack,
         state = state,
         onAction = onAction,
         snackBarHostState = snackBarHostState
     )
+
+    when {
+        state.bottomSheetEditProfilePicture -> {
+            val itemList = listOf(
+                SimpleItemList(
+                    icon = Icons.Rounded.CameraAlt,
+                    title = "Camera",
+                    isArrowVisible = false,
+                    onClick = { cameraLauncher.launch(null) }
+                ),
+                SimpleItemList(
+                    icon = Icons.Rounded.Image,
+                    title = "Gallery",
+                    isArrowVisible = false,
+                    onClick = { imagePicker.launch() }
+                ),
+            )
+            CustomListBottomSheet(
+                itemList = itemList,
+                onCancel = { onAction(ActionEditProfile.BottomSheetEditProfilePicture) }
+            )
+        }
+        state.bottomSheetDeleteProfilePicture -> {
+            CustomConfirmationBottomSheet(
+                icon = Icons.Rounded.Delete,
+                message = "Are you sure you want to delete the profile picture ?",
+                onConfirm = {},
+                onCancel = { onAction(ActionEditProfile.BottomSheetDeleteProfilePicture) }
+            )
+        }
+        state.chosenImage != null -> {
+            ImageCropDialog(
+                imageBitmap = state.chosenImage!!,
+                onConfirm = { onAction(ActionEditProfile.SetProfilePicture(it)) },
+                onCancel = { onAction(ActionEditProfile.OnCropImageCancel) }
+            )
+        }
+    }
 }
 
 @Composable
@@ -139,6 +219,44 @@ private fun Content(
             .padding(horizontal = generalPadding)
             .verticalScroll(state = scrollState, enabled = true),
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(125.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.Black)
+            ) {}
+            HorizontalSpacer()
+            Column() {
+                Card(
+                    onClick = { onAction(ActionEditProfile.BottomSheetEditProfilePicture) }
+                ) {
+                    Icon(
+                        modifier = Modifier
+                            .padding(generalPadding),
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null
+                    )
+                }
+                VerticalSpacer()
+                Card(
+                    onClick = { onAction(ActionEditProfile.BottomSheetDeleteProfilePicture) }
+                ) {
+                    Icon(
+                        modifier = Modifier
+                            .padding(generalPadding),
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = null
+                    )
+                }
+            }
+        }
+        VerticalSpacer()
         val simpleItemList = listOf(
             SimpleItemList(
                 icon = Icons.Rounded.AlternateEmail,
@@ -155,4 +273,18 @@ private fun Content(
         )
         CustomItemList(itemList = simpleItemList)
     }
+}
+
+@Composable
+@Preview(showBackground = true)
+private fun Preview() {
+    val backStack = rememberNavBackStack()
+    val snackBarHostState = remember { SnackbarHostState() }
+
+    Scaffold(
+        backStack = backStack,
+        state = StateEditProfile(),
+        onAction = {},
+        snackBarHostState = snackBarHostState
+    )
 }

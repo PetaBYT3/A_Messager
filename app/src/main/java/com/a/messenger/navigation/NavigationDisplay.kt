@@ -33,6 +33,7 @@ fun NavigationDisplay() {
                     subclass(RoutePage.PageUserName::class, RoutePage.PageUserName.serializer())
                     subclass(RoutePage.PageUserDisplay::class, RoutePage.PageUserDisplay.serializer())
                     subclass(RoutePage.PagerMain::class, RoutePage.PagerMain.serializer())
+                    subclass(RoutePage.PageEditProfile::class, RoutePage.PageEditProfile.serializer())
                 }
             }
         },

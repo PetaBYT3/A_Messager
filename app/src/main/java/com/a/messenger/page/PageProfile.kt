@@ -53,8 +53,8 @@ import com.a.messenger.state.StateProfile
 import com.a.messenger.viewmodel.ViewModelProfile
 import com.a.messenger.template.CustomButton
 import com.a.messenger.template.CustomListBottomSheet
-import com.xliiicxiv.tensor.template.CustomTextContent
-import com.xliiicxiv.tensor.template.CustomTextTitle
+import com.a.messenger.template.CustomTextContent
+import com.a.messenger.template.CustomTextTitle
 import com.xliiicxiv.tensor.template.HorizontalSpacer
 import com.a.messenger.template.SimpleItemList
 import com.xliiicxiv.tensor.template.generalPadding
@@ -212,7 +212,7 @@ private fun Content(
         ) {
             Box(
                 modifier = Modifier
-                    .size(75.dp)
+                    .size(125.dp)
                     .clip(RoundedCornerShape(50))
                     .background(Color.Black)
                     .clickable(
@@ -221,8 +221,8 @@ private fun Content(
             ) {}
             HorizontalSpacer()
             Column() {
-                CustomTextTitle(text = "Display Name")
-                CustomTextContent(text = "User Name")
+                CustomTextTitle(text = state.currentUserData?.userDisplay ?: "Unknown")
+                CustomTextContent(text = state.currentUserData?.userName ?: "Unknown")
             }
             Spacer(modifier = Modifier.weight(1f))
             CustomButton(
