@@ -43,6 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun PageUserDisplay(
+    isOnSetup: Boolean,
     backStack: NavBackStack<NavKey>,
     viewModel: ViewModelUserDisplay = koinViewModel()
 ) {
@@ -52,9 +53,11 @@ fun PageUserDisplay(
     val onAction = viewModel::onAction
 
     LaunchedEffect(viewModel.navigate) {
-        viewModel.navigate.collect { routePage ->
-            backStack.clear()
-            backStack.add(routePage)
+        if (isOnSetup) {
+            viewModel.navigate.collect { routePage ->
+                backStack.clear()
+                backStack.add(routePage)
+            }
         }
     }
 

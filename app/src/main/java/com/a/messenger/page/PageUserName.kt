@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AlternateEmail
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,7 @@ import com.a.messenger.action.ActionUserName
 import com.a.messenger.state.StateUserName
 import com.a.messenger.viewmodel.ViewModelUserName
 import com.a.messenger.template.CustomButton
+import com.a.messenger.template.CustomIconButton
 import com.xliiicxiv.tensor.template.CustomTextField
 import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding
@@ -41,6 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun PageUserName(
+    isOnSetup: Boolean,
     backStack: NavBackStack<NavKey>,
     viewModel: ViewModelUserName = koinViewModel()
 ) {
@@ -50,8 +53,11 @@ fun PageUserName(
     val onAction = viewModel::onAction
 
     LaunchedEffect(viewModel.navigate) {
-        viewModel.navigate.collect { routePage ->
-            backStack.add(routePage)
+        if (isOnSetup) {
+            viewModel.navigate.collect { routePage ->
+                backStack.clear()
+                backStack.add(routePage)
+            }
         }
     }
 
@@ -65,6 +71,7 @@ fun PageUserName(
     }
 
     Scaffold(
+        isOnSetup = isOnSetup,
         backStack = backStack,
         state = state,
         onAction = onAction,
@@ -74,6 +81,7 @@ fun PageUserName(
 
 @Composable
 private fun Scaffold(
+    isOnSetup: Boolean,
     backStack: NavBackStack<NavKey>,
     state: StateUserName,
     onAction: (ActionUserName) -> Unit,
@@ -84,6 +92,7 @@ private fun Scaffold(
             .imePadding(),
         topBar = {
             TopBar(
+                isOnSetup = isOnSetup,
                 backStack = backStack,
                 state = state,
                 onAction = onAction
@@ -108,6 +117,7 @@ private fun Scaffold(
 
 @Composable
 private fun TopBar(
+    isOnSetup: Boolean,
     backStack: NavBackStack<NavKey>,
     state: StateUserName,
     onAction: (ActionUserName) -> Unit,
@@ -117,6 +127,14 @@ private fun TopBar(
             containerColor = MaterialTheme.colorScheme.surface,
             scrolledContainerColor = MaterialTheme.colorScheme.surface
         ),
+        navigationIcon = {
+            if (!isOnSetup) {
+                CustomIconButton(
+                    icon = Icons.Rounded.ArrowBack,
+                    onClick = { backStack.removeAt(backStack.lastIndex) }
+                )
+            }
+        },
         title = { Text(text = "User Name") },
     )
 }
@@ -160,6 +178,7 @@ private fun Preview() {
     val snackBarHostState = remember { SnackbarHostState() }
 
     Scaffold(
+        isOnSetup = true,
         backStack = backStack,
         state = StateUserName(),
         onAction = {},

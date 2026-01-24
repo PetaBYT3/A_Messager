@@ -15,10 +15,14 @@ sealed interface RoutePage: NavKey {
     data object PageSignUp: RoutePage, NavKey
 
     @Serializable
-    data object PageUserName: RoutePage, NavKey
+    data class PageUserName(
+        val isOnSetup: Boolean
+    ): RoutePage, NavKey
 
     @Serializable
-    data object PageUserDisplay: RoutePage, NavKey
+    data class PageUserDisplay(
+        val isOnSetup: Boolean
+    ): RoutePage, NavKey
 
     @Serializable
     data object PagerMain: RoutePage, NavKey

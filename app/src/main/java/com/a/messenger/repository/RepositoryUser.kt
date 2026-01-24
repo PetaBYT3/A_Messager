@@ -16,7 +16,8 @@ data class DataClassUser(
     val userId: String? = null,
     val userProfilePicture: String? = null,
     val userName: String? = null,
-    val userDisplay: String? = null
+    val userDisplay: String? = null,
+    val userBio: String? = null
 )
 
 sealed class ResponseUser {
@@ -141,6 +142,39 @@ class RepositoryUser {
                         .await()
 
                     emit(ResponseUser.Success("User Display Successfully Changed"))
+                } else {
+                    emit(ResponseUser.Failed("Invalid Session"))
+                }
+            } catch (e: Exception) {
+                emit(ResponseUser.Failed(e.message.toString().capitalizeEachWord()))
+            }
+        }.flowOn(Dispatchers.IO)
+    }
+
+    fun setUserBio(
+        userBio: String
+    ): Flow<ResponseUser> {
+        return flow {
+            try {
+                val currentUser = firebaseAuth.currentUser
+
+                if (userBio.isBlank()) {
+                    emit(ResponseUser.Failed("User Display Cannot Be Empty"))
+                    return@flow
+                }
+
+                if (currentUser != null) {
+                    val updatedDisplayBio = hashMapOf(
+                        "userBio" to userBio
+                    )
+
+                    firebaseFirestore
+                        .collection(userCollection)
+                        .document(currentUser.uid)
+                        .set(updatedDisplayBio, SetOptions.merge())
+                        .await()
+
+                    emit(ResponseUser.Success("User Bio Successfully Changed"))
                 } else {
                     emit(ResponseUser.Failed("Invalid Session"))
                 }

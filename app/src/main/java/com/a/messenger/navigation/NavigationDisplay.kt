@@ -68,6 +68,7 @@ fun NavigationDisplay() {
                 is RoutePage.PageUserName -> {
                     NavEntry(navKey) {
                         PageUserName(
+                            isOnSetup = navKey.isOnSetup,
                             backStack = backStack
                         )
                     }
@@ -75,6 +76,7 @@ fun NavigationDisplay() {
                 is RoutePage.PageUserDisplay -> {
                     NavEntry(navKey) {
                         PageUserDisplay(
+                            isOnSetup = navKey.isOnSetup,
                             backStack = backStack
                         )
                     }

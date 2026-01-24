@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,12 +40,14 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import coil3.compose.AsyncImage
 import com.a.messenger.action.ActionEditProfile
 import com.a.messenger.navigation.RoutePage
 import com.a.messenger.state.StateEditProfile
@@ -70,6 +74,7 @@ import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.io.encoding.Base64
 
 @Composable
 fun PageEditProfile(
@@ -102,6 +107,14 @@ fun PageEditProfile(
         onAction = onAction,
         snackBarHostState = snackBarHostState
     )
+    LaunchedEffect(viewModel.snackBarMessage) {
+        viewModel.snackBarMessage.collect { snackBarMessage ->
+            snackBarHostState.showSnackbar(
+                message = snackBarMessage,
+                withDismissAction = true
+            )
+        }
+    }
 
     when {
         state.bottomSheetEditProfilePicture -> {
@@ -117,6 +130,12 @@ fun PageEditProfile(
                     title = "Gallery",
                     isArrowVisible = false,
                     onClick = { imagePicker.launch() }
+                ),
+                SimpleItemList(
+                    icon = Icons.Rounded.Delete,
+                    title = "Delete",
+                    isArrowVisible = false,
+                    onClick = { onAction(ActionEditProfile.BottomSheetDeleteProfilePicture) }
                 ),
             )
             CustomListBottomSheet(
@@ -225,35 +244,38 @@ private fun Content(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Box(
+            Card(
                 modifier = Modifier
                     .size(125.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black)
-            ) {}
+            ) {
+                val stringProfilePicture = state.currentUserData?.userProfilePicture
+                val modelProfilePicture = remember(stringProfilePicture) {
+                    when {
+                        !stringProfilePicture.isNullOrBlank() -> {
+                            Base64.decode(stringProfilePicture)
+                        }
+                        else -> null
+                    }
+                }
+                AsyncImage(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    model = modelProfilePicture,
+                    contentDescription = null,
+                    error = rememberVectorPainter(Icons.Rounded.Person)
+                )
+            }
             HorizontalSpacer()
-            Column() {
-                Card(
-                    onClick = { onAction(ActionEditProfile.BottomSheetEditProfilePicture) }
-                ) {
-                    Icon(
-                        modifier = Modifier
-                            .padding(generalPadding),
-                        imageVector = Icons.Rounded.Edit,
-                        contentDescription = null
-                    )
-                }
-                VerticalSpacer()
-                Card(
-                    onClick = { onAction(ActionEditProfile.BottomSheetDeleteProfilePicture) }
-                ) {
-                    Icon(
-                        modifier = Modifier
-                            .padding(generalPadding),
-                        imageVector = Icons.Rounded.Delete,
-                        contentDescription = null
-                    )
-                }
+            Card(
+                onClick = { onAction(ActionEditProfile.BottomSheetEditProfilePicture) }
+            ) {
+                Icon(
+                    modifier = Modifier
+                        .padding(generalPadding),
+                    imageVector = Icons.Rounded.Edit,
+                    contentDescription = null
+                )
             }
         }
         VerticalSpacer()
@@ -262,13 +284,13 @@ private fun Content(
                 icon = Icons.Rounded.AlternateEmail,
                 title = state.currentUserData?.userName ?: "Unknown",
                 isArrowVisible = true,
-                onClick = { backStack.add(RoutePage.PageUserName) }
+                onClick = { backStack.add(RoutePage.PageUserName(false)) }
             ),
             SimpleItemList(
                 icon = Icons.Rounded.Abc,
                 title = state.currentUserData?.userDisplay ?: "Unknown",
                 isArrowVisible = true,
-                onClick = { backStack.add(RoutePage.PageUserDisplay) }
+                onClick = { backStack.add(RoutePage.PageUserDisplay(false)) }
             ),
         )
         CustomItemList(itemList = simpleItemList)

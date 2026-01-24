@@ -182,7 +182,7 @@ private fun Content(
         CustomOutlinedButton(
             text = "Continue With Facebook",
             isLoading = false,
-            onClick = { backStack.add(RoutePage.PageUserName) }
+            onClick = {  }
         )
 //        val geminiComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.gemini_ai))
 //        val geminiProgress by animateLottieCompositionAsState(

@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,20 @@ fun CustomListBottomSheet(
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
+    val updatedItemList = remember(itemList) {
+        itemList.map { itemIndex ->
+            itemIndex.copy(
+                onClick = {
+                    scope.launch {
+                        sheetState.hide()
+                    }.invokeOnCompletion {
+                        itemIndex.onClick.invoke()
+                        onCancel.invoke()
+                    }
+                }
+            )
+        }
+    }
     ModalBottomSheet(
         sheetState = sheetState,
         onDismissRequest = { onCancel.invoke() },
@@ -48,7 +63,7 @@ fun CustomListBottomSheet(
                     .padding(generalPadding)
             ) {
                 CustomItemList(
-                    itemList = itemList
+                    itemList = updatedItemList
                 )
             }
         }

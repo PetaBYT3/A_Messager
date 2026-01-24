@@ -58,7 +58,7 @@ class ViewModelUserName(
                 when (setUserNameResult) {
                     is ResponseUser.Success -> {
                         _snackBarMessage.emit(setUserNameResult.successMessage)
-                        _navigate.emit(RoutePage.PageUserDisplay)
+                        _navigate.emit(RoutePage.PageUserDisplay(true))
                     }
                     is ResponseUser.Failed -> {
                         _snackBarMessage.emit(setUserNameResult.failedMessage)

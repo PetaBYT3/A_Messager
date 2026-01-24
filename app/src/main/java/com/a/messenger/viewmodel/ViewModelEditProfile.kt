@@ -104,7 +104,7 @@ class ViewModelEditProfile(
 
             repositoryUser.setProfilePicture(
                 userProfilePicture = imageBase64
-            ).onCompletion {
+            ).onStart {
                 _state.update { it.copy(chosenImage = null) }
             }.collect { setProfilePictureResult ->
                 when (setProfilePictureResult) {

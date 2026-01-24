@@ -68,7 +68,7 @@ class ViewModelSignUp(
                 when (signUpResult) {
                     is ResponseAuth.Success -> {
                         _snackBarMessage.emit(signUpResult.successMessage)
-                        _navigate.emit(RoutePage.PageUserName)
+                        _navigate.emit(RoutePage.PageUserName(true))
                     }
                     is ResponseAuth.Failed -> {
                         _snackBarMessage.emit(signUpResult.failedMessage)

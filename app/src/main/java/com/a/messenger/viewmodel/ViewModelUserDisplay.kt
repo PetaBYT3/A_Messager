@@ -28,12 +28,24 @@ class ViewModelUserDisplay(
 
     private val _state = MutableStateFlow(StateUserDisplay())
     val state = _state.onStart {
-
+        getUserDisplay()
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         StateUserDisplay()
     )
+
+    private fun getUserDisplay() {
+        viewModelScope.launch {
+            _state.value.currentUserId?.let { currentUserId ->
+                repositoryUser.getUserById(
+                    userId = currentUserId
+                ).collect { getUserByIdResult ->
+                    _state.update { it.copy(textFieldUserDisplay = getUserByIdResult?.userDisplay ?: "") }
+                }
+            }
+        }
+    }
 
     fun onAction(actionUserDisplay: ActionUserDisplay) {
         when (actionUserDisplay) {
