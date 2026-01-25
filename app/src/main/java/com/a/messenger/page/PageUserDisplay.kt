@@ -36,7 +36,7 @@ import com.a.messenger.state.StateUserDisplay
 import com.a.messenger.viewmodel.ViewModelUserDisplay
 import com.a.messenger.template.CustomButton
 import com.a.messenger.template.CustomIconButton
-import com.xliiicxiv.tensor.template.CustomTextField
+import com.a.messenger.template.CustomTextField
 import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding
 import org.koin.compose.viewmodel.koinViewModel

@@ -1,4 +1,4 @@
-package com.xliiicxiv.tensor.template
+package com.a.messenger.template
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons

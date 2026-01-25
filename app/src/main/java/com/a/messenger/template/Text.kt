@@ -9,13 +9,14 @@ import androidx.compose.ui.text.style.TextOverflow
 @Composable
 fun CustomTextTitle(
     modifier: Modifier = Modifier,
-    text: String
+    text: String,
+    isSingleLine: Boolean
 ) {
     Text(
         modifier = modifier,
         text = text,
         style = MaterialTheme.typography.bodyLarge,
-        maxLines = 1,
+        maxLines = if (isSingleLine) 1 else 100,
         overflow = TextOverflow.Ellipsis
     )
 }
@@ -23,13 +24,14 @@ fun CustomTextTitle(
 @Composable
 fun CustomTextContent(
     modifier: Modifier = Modifier,
-    text: String
+    text: String,
+    isSingleLine: Boolean
 ) {
     Text(
         modifier = modifier,
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        maxLines = 1,
+        maxLines = if (isSingleLine) 1 else 100,
         overflow = TextOverflow.Ellipsis
     )
 }

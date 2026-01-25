@@ -35,8 +35,8 @@ import com.a.messenger.state.StateSignIn
 import com.a.messenger.viewmodel.ViewModelSignIn
 import com.a.messenger.template.CustomButton
 import com.a.messenger.template.CustomOutlinedButton
-import com.xliiicxiv.tensor.template.CustomTextField
-import com.xliiicxiv.tensor.template.CustomTextFieldPassword
+import com.a.messenger.template.CustomTextField
+import com.a.messenger.template.CustomTextFieldPassword
 import com.xliiicxiv.tensor.template.VerticalSpacer
 import com.xliiicxiv.tensor.template.generalPadding
 import org.koin.compose.viewmodel.koinViewModel

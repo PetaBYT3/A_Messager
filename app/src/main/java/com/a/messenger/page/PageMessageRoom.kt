@@ -216,13 +216,18 @@ private fun Content(
                                 HorizontalSpacer()
                                 Column() {
                                     CustomTextTitle(
-                                        text = messageRoomList.messageRoomSender?.userDisplay ?: "Unknown"
+                                        text = messageRoomList.messageRoomSender?.userDisplay ?: "Unknown",
+                                        isSingleLine = true
                                     )
-                                    CustomTextContent(text = messageRoomList.messageRoomText ?: "")
+                                    CustomTextContent(
+                                        text = messageRoomList.messageRoomText ?: "",
+                                        isSingleLine = true
+                                    )
                                 }
                                 Spacer(modifier = Modifier.weight(1f))
                                 CustomTextContent(
-                                    text = messageRoomList.messageRoomTimeStamp?.toTimeString() ?: ""
+                                    text = messageRoomList.messageRoomTimeStamp?.toTimeString() ?: "",
+                                    isSingleLine = true
                                 )
                             }
                         }

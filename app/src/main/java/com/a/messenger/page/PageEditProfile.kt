@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -77,12 +79,11 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.io.encoding.Base64
 
 @Composable
-fun PageEditProfile(
+fun PageProfile(
     backStack: NavBackStack<NavKey>,
-    viewModel: ViewModelEditProfile = koinViewModel()
+    viewModel: ViewModelEditProfile = koinViewModel(),
+    snackBarHostState: SnackbarHostState
 ) {
-    val snackBarHostState = remember { SnackbarHostState() }
-
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
 
@@ -176,6 +177,7 @@ private fun Scaffold(
         modifier = Modifier
             .nestedScroll(scrollBehaviour.nestedScrollConnection)
             .imePadding(),
+        contentWindowInsets = WindowInsets(bottom = 0.dp),
         topBar = {
             TopBar(
                 scrollBehavior = scrollBehaviour,
@@ -213,12 +215,6 @@ private fun TopBar(
             containerColor = MaterialTheme.colorScheme.surface,
             scrolledContainerColor = MaterialTheme.colorScheme.surface
         ),
-        navigationIcon = {
-            CustomIconButton(
-                icon = Icons.Rounded.ArrowBack,
-                onClick = { backStack.removeAt(backStack.lastIndex) }
-            )
-        },
         title = { Text(text = "Edit Profile") },
         scrollBehavior = scrollBehavior
     )
@@ -291,6 +287,12 @@ private fun Content(
                 title = state.currentUserData?.userDisplay ?: "Unknown",
                 isArrowVisible = true,
                 onClick = { backStack.add(RoutePage.PageUserDisplay(false)) }
+            ),
+            SimpleItemList(
+                icon = Icons.Rounded.Subtitles,
+                title = state.currentUserData?.userBio ?: "No bio yet.",
+                isArrowVisible = true,
+                onClick = { backStack.add(RoutePage.PageBio) }
             ),
         )
         CustomItemList(itemList = simpleItemList)

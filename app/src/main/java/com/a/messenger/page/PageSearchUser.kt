@@ -229,8 +229,14 @@ private fun Content(
                                     ) {}
                                     HorizontalSpacer()
                                     Column() {
-                                        CustomTextTitle(text = searchUserResult.userName ?: "")
-                                        CustomTextContent(text = searchUserResult.userDisplay ?: "")
+                                        CustomTextTitle(
+                                            text = searchUserResult.userName ?: "",
+                                            isSingleLine = true
+                                        )
+                                        CustomTextContent(
+                                            text = searchUserResult.userDisplay ?: "",
+                                            isSingleLine = true
+                                        )
                                     }
                                     Spacer(modifier = Modifier.weight(1f))
                                     Icon(

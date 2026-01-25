@@ -68,7 +68,10 @@ fun CustomItemList(
                         contentDescription = null
                     )
                     HorizontalSpacer()
-                    CustomTextTitle(text = itemIndex.title)
+                    CustomTextTitle(
+                        text = itemIndex.title,
+                        isSingleLine = false
+                    )
                     Spacer(modifier = Modifier.weight(1f))
                     if (itemIndex.isArrowVisible) {
                         Icon(
@@ -121,9 +124,15 @@ fun CustomMessageList(
                     ) {}
                     HorizontalSpacer()
                     Column() {
-                        CustomTextTitle(text = messageList.userDisplay)
+                        CustomTextTitle(
+                            text = messageList.userDisplay,
+                            isSingleLine = false
+                        )
                         VerticalSpacer()
-                        CustomTextContent(text = messageList.lastMessage)
+                        CustomTextContent(
+                            text = messageList.lastMessage,
+                            isSingleLine = false
+                        )
                     }
                 }
             }

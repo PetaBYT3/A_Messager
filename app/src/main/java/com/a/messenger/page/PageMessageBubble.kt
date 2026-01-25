@@ -46,7 +46,7 @@ import com.a.messenger.extension.toTimeString
 import com.a.messenger.state.StateMessageBubble
 import com.a.messenger.template.CustomIconButton
 import com.a.messenger.viewmodel.ViewModelMessageBubble
-import com.xliiicxiv.tensor.template.CustomTextField
+import com.a.messenger.template.CustomTextField
 import com.a.messenger.template.CustomTextTitle
 import com.xliiicxiv.tensor.template.HorizontalSpacer
 import com.xliiicxiv.tensor.template.VerticalSpacer
@@ -200,7 +200,10 @@ private fun Content(
                                             .padding(generalPadding),
                                         horizontalAlignment = Alignment.End
                                     ) {
-                                        CustomTextTitle(text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",)
+                                        CustomTextTitle(
+                                            text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",
+                                            isSingleLine = true
+                                        )
                                     }
                                 }
                                 Text(
@@ -227,7 +230,10 @@ private fun Content(
                                             .padding(generalPadding),
                                         horizontalAlignment = Alignment.Start
                                     ) {
-                                        CustomTextTitle(text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",)
+                                        CustomTextTitle(
+                                            text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",
+                                            isSingleLine = true
+                                        )
                                     }
                                 }
                                 Text(

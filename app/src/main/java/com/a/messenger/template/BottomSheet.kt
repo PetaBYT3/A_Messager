@@ -105,7 +105,10 @@ fun CustomConfirmationBottomSheet(
                             contentDescription = null
                         )
                         HorizontalSpacer()
-                        CustomTextTitle(text = message)
+                        CustomTextTitle(
+                            text = message,
+                            isSingleLine = false
+                        )
                     }
                 }
                 VerticalSpacer()

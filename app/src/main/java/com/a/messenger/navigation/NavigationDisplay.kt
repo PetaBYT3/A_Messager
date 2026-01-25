@@ -9,7 +9,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
-import com.a.messenger.page.PageEditProfile
+import com.a.messenger.page.PageBio
 import com.a.messenger.page.PageMessageBubble
 import com.a.messenger.page.PageSearchUser
 import com.a.messenger.page.PageSignIn
@@ -33,7 +33,7 @@ fun NavigationDisplay() {
                     subclass(RoutePage.PageUserName::class, RoutePage.PageUserName.serializer())
                     subclass(RoutePage.PageUserDisplay::class, RoutePage.PageUserDisplay.serializer())
                     subclass(RoutePage.PagerMain::class, RoutePage.PagerMain.serializer())
-                    subclass(RoutePage.PageEditProfile::class, RoutePage.PageEditProfile.serializer())
+                    subclass(RoutePage.PageBio::class, RoutePage.PageBio.serializer())
                 }
             }
         },
@@ -81,6 +81,13 @@ fun NavigationDisplay() {
                         )
                     }
                 }
+                is RoutePage.PageBio -> {
+                    NavEntry(navKey) {
+                        PageBio(
+                            backStack = backStack
+                        )
+                    }
+                }
                 is RoutePage.PagerMain -> {
                     NavEntry(navKey) {
                         PagerMain(
@@ -100,13 +107,6 @@ fun NavigationDisplay() {
                 is RoutePage.PageSearchUser -> {
                     NavEntry(navKey) {
                         PageSearchUser(
-                            backStack = backStack
-                        )
-                    }
-                }
-                is RoutePage.PageEditProfile -> {
-                    NavEntry(navKey) {
-                        PageEditProfile(
                             backStack = backStack
                         )
                     }

@@ -158,14 +158,14 @@ class RepositoryUser {
             try {
                 val currentUser = firebaseAuth.currentUser
 
-                if (userBio.isBlank()) {
-                    emit(ResponseUser.Failed("User Display Cannot Be Empty"))
+                if (userBio.length > 200) {
+                    emit(ResponseUser.Failed("Character More Than 200"))
                     return@flow
                 }
 
                 if (currentUser != null) {
                     val updatedDisplayBio = hashMapOf(
-                        "userBio" to userBio
+                        "userBio" to userBio.ifBlank { null }
                     )
 
                     firebaseFirestore
