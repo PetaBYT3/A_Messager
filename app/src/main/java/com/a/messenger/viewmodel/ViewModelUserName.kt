@@ -28,15 +28,30 @@ class ViewModelUserName(
 
     private val _state = MutableStateFlow(StateUserName())
     val state = _state.onStart {
-
+        getUserName()
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         StateUserName()
     )
 
+    private fun getUserName() {
+        viewModelScope.launch {
+            _state.value.currentUserId?.let { currentUserId ->
+                repositoryUser.getUserById(
+                    userId = currentUserId
+                ).collect { getUserByIdResult ->
+                    _state.update { it.copy(textFieldUserName = getUserByIdResult?.userName ?: "") }
+                }
+            }
+        }
+    }
+
     fun onAction(actionUserName: ActionUserName) {
         when (actionUserName) {
+            is ActionUserName.GetInitialState -> {
+                _state.update { it.copy(isOnSetup = actionUserName.isOnSetup) }
+            }
             is ActionUserName.TextFieldUserName -> {
                 _state.update { it.copy(textFieldUserName = actionUserName.userName) }
             }
@@ -53,12 +68,14 @@ class ViewModelUserName(
             ).onStart {
                 _state.update { it.copy(isButtonSetUserNameLoading = true) }
             }.onCompletion {
-                _state.update { it.copy(isButtonSetUserNameLoading = true) }
+                _state.update { it.copy(isButtonSetUserNameLoading = false) }
             }.collect { setUserNameResult ->
                 when (setUserNameResult) {
                     is ResponseUser.Success -> {
                         _snackBarMessage.emit(setUserNameResult.successMessage)
-                        _navigate.emit(RoutePage.PageUserDisplay(true))
+                        if (_state.value.isOnSetup) {
+                            _navigate.emit(RoutePage.PageUserDisplay(isOnSetup = true))
+                        }
                     }
                     is ResponseUser.Failed -> {
                         _snackBarMessage.emit(setUserNameResult.failedMessage)

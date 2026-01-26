@@ -4,7 +4,7 @@ import com.a.messenger.repository.RepositoryAuth
 import com.a.messenger.repository.RepositoryMessage
 import com.a.messenger.repository.RepositoryUser
 import com.a.messenger.viewmodel.ViewModelBio
-import com.a.messenger.viewmodel.ViewModelEditProfile
+import com.a.messenger.viewmodel.ViewModelProfile
 import com.a.messenger.viewmodel.ViewModelMessageBubble
 import com.a.messenger.viewmodel.ViewModelMessageRoom
 import com.a.messenger.viewmodel.ViewModelSearchUser
@@ -30,7 +30,7 @@ object Module {
         viewModelOf(::ViewModelStory)
         viewModelOf(::ViewModelMessageBubble)
         viewModelOf(::ViewModelSearchUser)
-        viewModelOf(::ViewModelEditProfile)
+        viewModelOf(::ViewModelProfile)
     }
 
     private val moduleRepository = module {

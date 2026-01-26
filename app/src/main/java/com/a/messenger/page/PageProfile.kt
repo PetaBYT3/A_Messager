@@ -5,9 +5,7 @@ package com.a.messenger.page
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.rounded.AlternateEmail
-import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -48,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,15 +54,14 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import coil3.compose.AsyncImage
-import com.a.messenger.action.ActionEditProfile
+import com.a.messenger.action.ActionProfile
 import com.a.messenger.navigation.RoutePage
-import com.a.messenger.state.StateEditProfile
+import com.a.messenger.state.StateProfile
 import com.a.messenger.template.CustomConfirmationBottomSheet
-import com.a.messenger.template.CustomIconButton
 import com.a.messenger.template.CustomItemList
 import com.a.messenger.template.CustomListBottomSheet
 import com.a.messenger.template.SimpleItemList
-import com.a.messenger.viewmodel.ViewModelEditProfile
+import com.a.messenger.viewmodel.ViewModelProfile
 import com.xliiicxiv.tensor.template.HorizontalSpacer
 import com.xliiicxiv.tensor.template.ImageCropDialog
 import com.xliiicxiv.tensor.template.VerticalSpacer
@@ -81,7 +76,7 @@ import kotlin.io.encoding.Base64
 @Composable
 fun PageProfile(
     backStack: NavBackStack<NavKey>,
-    viewModel: ViewModelEditProfile = koinViewModel(),
+    viewModel: ViewModelProfile = koinViewModel(),
     snackBarHostState: SnackbarHostState
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -90,7 +85,7 @@ fun PageProfile(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicturePreview(),
     ) { bitMap: Bitmap? ->
-        onAction(ActionEditProfile.CapturedImage(bitMap))
+        onAction(ActionProfile.CapturedImage(bitMap))
     }
 
     val imagePicker = rememberFilePickerLauncher(
@@ -98,7 +93,7 @@ fun PageProfile(
         type = FileKitType.Image,
         mode = FileKitMode.Single,
         onResult = { file: PlatformFile? ->
-            onAction(ActionEditProfile.PickedImage(file))
+            onAction(ActionProfile.PickedImage(file))
         }
     )
 
@@ -136,12 +131,12 @@ fun PageProfile(
                     icon = Icons.Rounded.Delete,
                     title = "Delete",
                     isArrowVisible = false,
-                    onClick = { onAction(ActionEditProfile.BottomSheetDeleteProfilePicture) }
+                    onClick = { onAction(ActionProfile.BottomSheetDeleteProfilePicture) }
                 ),
             )
             CustomListBottomSheet(
                 itemList = itemList,
-                onCancel = { onAction(ActionEditProfile.BottomSheetEditProfilePicture) }
+                onCancel = { onAction(ActionProfile.BottomSheetEditProfilePicture) }
             )
         }
         state.bottomSheetDeleteProfilePicture -> {
@@ -149,14 +144,14 @@ fun PageProfile(
                 icon = Icons.Rounded.Delete,
                 message = "Are you sure you want to delete the profile picture ?",
                 onConfirm = {},
-                onCancel = { onAction(ActionEditProfile.BottomSheetDeleteProfilePicture) }
+                onCancel = { onAction(ActionProfile.BottomSheetDeleteProfilePicture) }
             )
         }
         state.chosenImage != null -> {
             ImageCropDialog(
                 imageBitmap = state.chosenImage!!,
-                onConfirm = { onAction(ActionEditProfile.SetProfilePicture(it)) },
-                onCancel = { onAction(ActionEditProfile.OnCropImageCancel) }
+                onConfirm = { onAction(ActionProfile.SetProfilePicture(it)) },
+                onCancel = { onAction(ActionProfile.OnCropImageCancel) }
             )
         }
     }
@@ -165,8 +160,8 @@ fun PageProfile(
 @Composable
 private fun Scaffold(
     backStack: NavBackStack<NavKey>,
-    state: StateEditProfile,
-    onAction: (ActionEditProfile) -> Unit,
+    state: StateProfile,
+    onAction: (ActionProfile) -> Unit,
     snackBarHostState: SnackbarHostState
 ) {
     val scrollBehaviour = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
@@ -207,8 +202,8 @@ private fun Scaffold(
 private fun TopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     backStack: NavBackStack<NavKey>,
-    state: StateEditProfile,
-    onAction: (ActionEditProfile) -> Unit,
+    state: StateProfile,
+    onAction: (ActionProfile) -> Unit,
 ) {
     LargeTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
@@ -223,8 +218,8 @@ private fun TopBar(
 @Composable
 private fun Content(
     backStack: NavBackStack<NavKey>,
-    state: StateEditProfile,
-    onAction: (ActionEditProfile) -> Unit,
+    state: StateProfile,
+    onAction: (ActionProfile) -> Unit,
 ) {
     val scrollState = rememberScrollState()
 
@@ -264,7 +259,7 @@ private fun Content(
             }
             HorizontalSpacer()
             Card(
-                onClick = { onAction(ActionEditProfile.BottomSheetEditProfilePicture) }
+                onClick = { onAction(ActionProfile.BottomSheetEditProfilePicture) }
             ) {
                 Icon(
                     modifier = Modifier
@@ -307,7 +302,7 @@ private fun Preview() {
 
     Scaffold(
         backStack = backStack,
-        state = StateEditProfile(),
+        state = StateProfile(),
         onAction = {},
         snackBarHostState = snackBarHostState
     )

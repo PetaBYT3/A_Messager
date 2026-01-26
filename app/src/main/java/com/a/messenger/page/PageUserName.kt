@@ -52,6 +52,10 @@ fun PageUserName(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
 
+    LaunchedEffect(isOnSetup) {
+        onAction(ActionUserName.GetInitialState(isOnSetup))
+    }
+
     LaunchedEffect(viewModel.navigate) {
         if (isOnSetup) {
             viewModel.navigate.collect { routePage ->
@@ -71,7 +75,6 @@ fun PageUserName(
     }
 
     Scaffold(
-        isOnSetup = isOnSetup,
         backStack = backStack,
         state = state,
         onAction = onAction,
@@ -81,7 +84,6 @@ fun PageUserName(
 
 @Composable
 private fun Scaffold(
-    isOnSetup: Boolean,
     backStack: NavBackStack<NavKey>,
     state: StateUserName,
     onAction: (ActionUserName) -> Unit,
@@ -92,7 +94,6 @@ private fun Scaffold(
             .imePadding(),
         topBar = {
             TopBar(
-                isOnSetup = isOnSetup,
                 backStack = backStack,
                 state = state,
                 onAction = onAction
@@ -117,7 +118,6 @@ private fun Scaffold(
 
 @Composable
 private fun TopBar(
-    isOnSetup: Boolean,
     backStack: NavBackStack<NavKey>,
     state: StateUserName,
     onAction: (ActionUserName) -> Unit,
@@ -128,7 +128,7 @@ private fun TopBar(
             scrolledContainerColor = MaterialTheme.colorScheme.surface
         ),
         navigationIcon = {
-            if (!isOnSetup) {
+            if (!state.isOnSetup) {
                 CustomIconButton(
                     icon = Icons.Rounded.ArrowBack,
                     onClick = { backStack.removeAt(backStack.lastIndex) }
@@ -178,7 +178,6 @@ private fun Preview() {
     val snackBarHostState = remember { SnackbarHostState() }
 
     Scaffold(
-        isOnSetup = true,
         backStack = backStack,
         state = StateUserName(),
         onAction = {},

@@ -49,6 +49,9 @@ class ViewModelUserDisplay(
 
     fun onAction(actionUserDisplay: ActionUserDisplay) {
         when (actionUserDisplay) {
+            is ActionUserDisplay.GetInitialState -> {
+                _state.update { it.copy(isOnSetup = actionUserDisplay.isOnSetup) }
+            }
             is ActionUserDisplay.TextFieldUserDisplay -> {
                 _state.update { it.copy(textFieldUserDisplay = actionUserDisplay.userDisplay) }
 
@@ -72,7 +75,9 @@ class ViewModelUserDisplay(
                 when (setUserDisplayResult) {
                     is ResponseUser.Success -> {
                         _snackBarMessage.emit(setUserDisplayResult.successMessage)
-                        _navigate.emit(RoutePage.PagerMain)
+                        if (_state.value.isOnSetup) {
+                            _navigate.emit(RoutePage.PagerMain)
+                        }
                     }
                     is ResponseUser.Failed -> {
                         _snackBarMessage.emit(setUserDisplayResult.failedMessage)

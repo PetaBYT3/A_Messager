@@ -32,6 +32,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.a.messenger.action.ActionUserDisplay
+import com.a.messenger.action.ActionUserName
 import com.a.messenger.state.StateUserDisplay
 import com.a.messenger.viewmodel.ViewModelUserDisplay
 import com.a.messenger.template.CustomButton
@@ -51,6 +52,10 @@ fun PageUserDisplay(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
+
+    LaunchedEffect(isOnSetup) {
+        onAction(ActionUserDisplay.GetInitialState(isOnSetup))
+    }
 
     LaunchedEffect(viewModel.navigate) {
         if (isOnSetup) {

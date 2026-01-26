@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.a.messenger.repository.DataClassUser
 import com.google.firebase.auth.FirebaseAuth
 
-data class StateEditProfile(
+data class StateProfile(
     val currentUserId: String? = FirebaseAuth.getInstance().currentUser?.uid,
 
     val currentUserData: DataClassUser? = null,
