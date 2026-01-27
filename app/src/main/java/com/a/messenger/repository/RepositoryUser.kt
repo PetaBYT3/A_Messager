@@ -1,7 +1,10 @@
 package com.a.messenger.repository
 
+import androidx.compose.runtime.internal.composableLambdaInstance
 import com.a.messenger.extension.capitalizeEachWord
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldPath
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +20,9 @@ data class DataClassUser(
     val userProfilePicture: String? = null,
     val userName: String? = null,
     val userDisplay: String? = null,
-    val userBio: String? = null
+    val userBio: String? = null,
+    val userFollowing: Int? = null,
+    val userFollowers: Int? = null
 )
 
 sealed class ResponseUser {
@@ -211,4 +216,51 @@ class RepositoryUser {
             }
         }.flowOn(Dispatchers.IO)
     }
+
+    fun checkFollowing(
+        userId: String
+    ): Flow<Boolean?> = callbackFlow {
+        try {
+            val currentUser = firebaseAuth.currentUser
+
+            if (currentUser != null) {
+                firebaseFirestore
+                    .collection(userCollection)
+                    .whereEqualTo(FieldPath.documentId(), currentUser.uid)
+                    .limit(1)
+                    .get()
+                    .addOnSuccessListener { followingId ->
+                        if (!followingId.isEmpty) {
+                            trySend(true)
+                        } else {
+                            trySend(false)
+                        }
+                    }.addOnFailureListener {
+                        trySend(null)
+                    }
+            } else {
+                trySend(null)
+            }
+        } catch (e: Exception) {
+            trySend(null)
+        }
+    }.flowOn(Dispatchers.IO)
+
+    fun addFollowing(
+        userId: String
+    ): Flow<ResponseUser> = flow {
+        val currentUser = firebaseAuth.currentUser
+
+        if (currentUser != null) {
+            firebaseFirestore
+                .collection(userCollection)
+                .document(currentUser.uid)
+                .update("userFollowing", FieldValue.arrayUnion(userId))
+                .await()
+
+            emit(ResponseUser.Success("Followed"))
+        } else {
+            emit(ResponseUser.Failed("Invalid Session"))
+        }
+    }.flowOn(Dispatchers.IO)
 }
