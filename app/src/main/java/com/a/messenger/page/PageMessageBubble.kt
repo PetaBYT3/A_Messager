@@ -1,8 +1,9 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.a.messenger.page
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,8 +21,12 @@ import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Message
 import androidx.compose.material.icons.rounded.Send
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -43,6 +48,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.a.messenger.action.ActionMessageBubble
 import com.a.messenger.extension.toTimeString
+import com.a.messenger.repository.ResponseMessage
 import com.a.messenger.state.StateMessageBubble
 import com.a.messenger.template.CustomIconButton
 import com.a.messenger.viewmodel.ViewModelMessageBubble
@@ -152,6 +158,15 @@ private fun TopBar(
             )
         },
         title = { Text(text = state.messageRoomSenderData?.userDisplay ?: "Unknown") },
+        actions = {
+            state.isMessageRoomSenderFollowed?.let { isFollowed ->
+                Button(
+                    onClick = { onAction(ActionMessageBubble.ButtonFollow) }
+                ) {
+                    Text(text = if (isFollowed) "Unfollow" else "Follow")
+                }
+            }
+        }
     )
 }
 
@@ -169,84 +184,91 @@ private fun Content(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = generalPadding)
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = generalPadding)
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth(),
-            state = lazyListState,
-            verticalArrangement = Arrangement.spacedBy(generalPadding)
-        ) {
-            items(
-                items = state.messageBubbleList
-            ) { messageBubble ->
-                when {
-                    messageBubble.messageBubbleOwner == state.currentUserId -> {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Spacer(modifier = Modifier.fillMaxWidth(0.25f))
-                            Column(
-                                horizontalAlignment = Alignment.End
-                            ) {
-                                Card() {
+        when (state.messageBubbleResponse) {
+            is ResponseMessage.Success -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    state = lazyListState,
+                    verticalArrangement = Arrangement.spacedBy(generalPadding)
+                ) {
+                    items(
+                        items = state.messageBubbleResponse.messageBubbleList
+                    ) { messageBubble ->
+                        when {
+                            messageBubble.messageBubbleOwner == state.currentUserId -> {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    Spacer(modifier = Modifier.fillMaxWidth(0.25f))
                                     Column(
-                                        modifier = Modifier
-                                            .padding(generalPadding),
                                         horizontalAlignment = Alignment.End
                                     ) {
-                                        CustomTextTitle(
-                                            text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",
-                                            isSingleLine = true
+                                        Card() {
+                                            Column(
+                                                modifier = Modifier.padding(generalPadding),
+                                                horizontalAlignment = Alignment.End
+                                            ) {
+                                                CustomTextTitle(
+                                                    text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",
+                                                    isSingleLine = true
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            modifier = Modifier.padding(top = 5.dp),
+                                            text = messageBubble.messageBubbleTimeStamp?.toTimeString() ?: "Invalid Time",
+                                            style = MaterialTheme.typography.bodySmall
                                         )
                                     }
                                 }
-                                Text(
-                                    modifier = Modifier
-                                        .padding(top = 5.dp),
-                                    text = messageBubble.messageBubbleTimeStamp?.toTimeString() ?: "Invalid Time",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
                             }
-                        }
-                    }
-                    messageBubble.messageBubbleOwner != state.currentUserId -> {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.Start
-                            ) {
-                                Card() {
+                            messageBubble.messageBubbleOwner != state.currentUserId -> {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Start
+                                ) {
                                     Column(
-                                        modifier = Modifier
-                                            .padding(generalPadding),
                                         horizontalAlignment = Alignment.Start
                                     ) {
-                                        CustomTextTitle(
-                                            text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",
-                                            isSingleLine = true
+                                        Card() {
+                                            Column(
+                                                modifier = Modifier.padding(generalPadding),
+                                                horizontalAlignment = Alignment.Start
+                                            ) {
+                                                CustomTextTitle(
+                                                    text = messageBubble.messageBubbleText ?: "Message Has Been Deleted",
+                                                    isSingleLine = true
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            modifier = Modifier.padding(top = 5.dp),
+                                            text = messageBubble.messageBubbleTimeStamp?.toTimeString() ?: "Invalid Time",
+                                            style = MaterialTheme.typography.bodySmall
                                         )
                                     }
+                                    Spacer(modifier = Modifier.fillMaxWidth(0.25f))
                                 }
-                                Text(
-                                    modifier = Modifier
-                                        .padding(top = 5.dp),
-                                    text = messageBubble.messageBubbleTimeStamp?.toTimeString() ?: "Invalid Time",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
                             }
-                            Spacer(modifier = Modifier.fillMaxWidth(0.25f))
                         }
                     }
                 }
+            }
+            is ResponseMessage.Failed -> {
+                CustomTextTitle(
+                    modifier = Modifier.align(Alignment.Center),
+                    text = state.messageBubbleResponse.failedMessage,
+                    isSingleLine = true
+                )
+            }
+            null -> {
+                LoadingIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
         }
     }

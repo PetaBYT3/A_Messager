@@ -5,15 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.a.messenger.action.ActionMessageRoom
 import com.a.messenger.repository.RepositoryMessage
 import com.a.messenger.repository.RepositoryUser
+import com.a.messenger.repository.ResponseMessage
 import com.a.messenger.state.StateMessageRoom
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -39,28 +38,31 @@ class ViewModelMessageRoom(
         viewModelScope.launch {
             val currentUser = FirebaseAuth.getInstance().currentUser?.uid
 
-            repositoryMessage.getMessageRoom().onStart {
-                _state.update { it.copy(isMessageRoomListLoading = true) }
-            }.collect { messageRoomList ->
-                val updatedMessageRoomList = messageRoomList.map { messageRoom ->
-                    val messageRoomSenderId = messageRoom.messageRoomParticipant.find { it != currentUser }
+            repositoryMessage.getMessageRoom().collect { response ->
+                val finalResponse = when (response) {
+                    is ResponseMessage.Success -> {
+                        val updatedMessageRoomList = response.messageRoomList.map { messageRoom ->
+                            val messageRoomSenderId = messageRoom.messageRoomParticipant.find { it != currentUser }
 
-                    val messageRoomSenderData = when {
-                        messageRoomSenderId != null -> {
-                            repositoryUser.getUserById(messageRoomSenderId).firstOrNull()
+                            val messageRoomSenderData = when {
+                                messageRoomSenderId != null -> {
+                                    repositoryUser.getUserById(messageRoomSenderId).firstOrNull()
+                                }
+                                else -> { null }
+                            }
+
+                            messageRoom.copy(messageRoomSender = messageRoomSenderData)
                         }
-                        else -> {
-                            null
-                        }
+
+                        ResponseMessage.Success(
+                            successMessage = "Success",
+                            messageRoomList = updatedMessageRoomList,
+                        )
                     }
-
-                    messageRoom.copy(messageRoomSender = messageRoomSenderData)
+                    is ResponseMessage.Failed -> { response.failedMessage }
                 }
 
-                _state.update { it.copy(
-                    messageRoomList = updatedMessageRoomList,
-                    isMessageRoomListLoading = false
-                ) }
+                _state.update { it.copy(messageRoomResponse = finalResponse as? ResponseMessage) }
             }
         }
     }

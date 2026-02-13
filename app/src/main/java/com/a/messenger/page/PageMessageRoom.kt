@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeTopAppBar
@@ -48,6 +49,7 @@ import coil3.compose.AsyncImage
 import com.a.messenger.action.ActionMessageRoom
 import com.a.messenger.extension.toTimeString
 import com.a.messenger.navigation.RoutePage
+import com.a.messenger.repository.ResponseMessage
 import com.a.messenger.state.StateMessageRoom
 import com.a.messenger.viewmodel.ViewModelMessageRoom
 import com.a.messenger.template.CustomIconButton
@@ -152,30 +154,19 @@ private fun Content(
     onAction: (ActionMessageRoom) -> Unit
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = generalPadding)
+        modifier = Modifier.fillMaxSize().padding(horizontal = generalPadding)
     ) {
-        when {
-            state.isMessageRoomListLoading -> {
-                LoadingIndicator(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                )
-            }
-            state.messageRoomList.isNotEmpty() -> {
+        when (state.messageRoomResponse) {
+            is ResponseMessage.Success -> {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(generalPadding)),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(generalPadding)),
                     verticalArrangement = Arrangement.spacedBy(2.5.dp)
                 ) {
                     items(
-                        items = state.messageRoomList,
+                        items = state.messageRoomResponse.messageRoomList,
                     ) { messageRoomList ->
                         Card(
-                            modifier = Modifier
-                                .fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.small,
                             onClick = {
                                 backStack.add(
@@ -187,14 +178,11 @@ private fun Content(
                             }
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .padding(20.dp),
+                                modifier = Modifier.padding(20.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
-                                    modifier = Modifier
-                                        .size(50.dp)
-                                        .clip(RoundedCornerShape(50))
+                                    modifier = Modifier.size(50.dp).clip(RoundedCornerShape(50))
                                 ) {
                                     val stringProfilePicture = messageRoomList.messageRoomSender?.userProfilePicture
                                     val modelProfilePicture = remember(stringProfilePicture) {
@@ -206,8 +194,7 @@ private fun Content(
                                         }
                                     }
                                     AsyncImage(
-                                        modifier = Modifier
-                                            .fillMaxSize(),
+                                        modifier = Modifier.fillMaxSize(),
                                         model = modelProfilePicture,
                                         contentDescription = null,
                                         error = rememberVectorPainter(Icons.Rounded.Person)
@@ -234,8 +221,17 @@ private fun Content(
                     }
                 }
             }
-            else -> {
-                Text(text = "You Haven't Messaging Any Person Yet ")
+            is ResponseMessage.Failed -> {
+                CustomTextTitle(
+                    modifier = Modifier.align(Alignment.Center),
+                    text = state.messageRoomResponse.failedMessage,
+                    isSingleLine = true
+                )
+            }
+            null -> {
+                LoadingIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
         }
     }

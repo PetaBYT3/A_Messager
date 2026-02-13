@@ -35,7 +35,11 @@ data class DataClassMessageBubble(
 )
 
 sealed class ResponseMessage {
-    data class Success(val successMessage: String): ResponseMessage()
+    data class Success(
+        val successMessage: String,
+        val messageRoomList: List<DataClassMessageRoom> = emptyList(),
+        val messageBubbleList: List<DataClassMessageBubble> = emptyList()
+    ): ResponseMessage()
     data class Failed(val failedMessage: String): ResponseMessage()
 }
 
@@ -45,160 +49,154 @@ class RepositoryMessage {
     private val messageRoomCollection = "messageRoomCollection"
     private val messageBubbleCollection = "messageBubbleCollection"
 
-    fun createMessageRoom(
-        targetParticipant: String
-    ): Flow<ResponseMessage> {
-        return flow {
-            try {
-                val currentUser = firebaseAuth.currentUser
-
-                if (currentUser != null) {
-                    val messageRoomExistenceResult = firebaseFirestore
-                        .collection(messageRoomCollection)
-                        .whereArrayContains("messageRoomParticipant", currentUser.uid)
-                        .limit(1)
-                        .get()
-                        .await()
-
-                    if (messageRoomExistenceResult.isEmpty) {
-                        val messageRoomId = firebaseFirestore
-                            .collection(messageRoomCollection)
-                            .document()
-                            .id
-
-                        val messageData = hashMapOf(
-                            "messageRoomId" to messageRoomId,
-                            "messageRoomParticipant" to listOf(currentUser.uid, targetParticipant)
-                        )
-
-                        firebaseFirestore
-                            .collection(messageRoomCollection)
-                            .document(messageRoomId)
-                            .set(messageData, SetOptions.merge())
-                            .await()
-
-                        emit(ResponseMessage.Success("Message Room Successfully Created"))
-                    }
-                } else {
-                    emit(ResponseMessage.Failed("Invalid Session"))
-                }
-            } catch (e: Exception) {
-                emit(ResponseMessage.Failed(e.message.toString().capitalizeEachWord()))
-            }
-        }.flowOn(Dispatchers.IO)
-    }
-
-    fun getMessageRoom(): Flow<List<DataClassMessageRoom>> {
-        return callbackFlow {
+    fun createMessageRoom(targetParticipant: String): Flow<ResponseMessage> = flow {
+        try {
             val currentUser = firebaseAuth.currentUser
 
             if (currentUser != null) {
-                val messageRoomListener = firebaseFirestore
+                val messageRoomExistenceResult = firebaseFirestore
                     .collection(messageRoomCollection)
                     .whereArrayContains("messageRoomParticipant", currentUser.uid)
-                    .addSnapshotListener { snapshot, error ->
-                        if (error != null) {
-                            close(error)
-                            return@addSnapshotListener
-                        }
+                    .limit(1)
+                    .get()
+                    .await()
 
-                        if (snapshot != null) {
-                            val messageRoomList = snapshot.documents.mapNotNull { messageRoomSnapshot ->
-                                messageRoomSnapshot.toObject(DataClassMessageRoom::class.java)
-                            }
-                            trySend(messageRoomList)
-                        }
-                    }
+                if (messageRoomExistenceResult.isEmpty) {
+                    val messageRoomId = firebaseFirestore
+                        .collection(messageRoomCollection)
+                        .document()
+                        .id
 
-                awaitClose { messageRoomListener.remove() }
+                    val messageData = hashMapOf(
+                        "messageRoomId" to messageRoomId,
+                        "messageRoomParticipant" to listOf(currentUser.uid, targetParticipant)
+                    )
+
+                    firebaseFirestore
+                        .collection(messageRoomCollection)
+                        .document(messageRoomId)
+                        .set(messageData, SetOptions.merge())
+                        .await()
+
+                    emit(ResponseMessage.Success("Message Room Successfully Created"))
+                }
             } else {
-                close()
-                return@callbackFlow
+                emit(ResponseMessage.Failed("Invalid Session"))
             }
-        }.flowOn(Dispatchers.IO)
-    }
+        } catch (e: Exception) {
+            emit(ResponseMessage.Failed(e.message.toString().capitalizeEachWord()))
+        }
+    }.flowOn(Dispatchers.IO)
 
-    fun getMessageBubble(
-        messageRoomId: String
-    ): Flow<List<DataClassMessageBubble>> {
-        return callbackFlow {
-            val messageBubbleListener = firebaseFirestore
+    fun getMessageRoom(): Flow<ResponseMessage> = callbackFlow {
+        val currentUser = firebaseAuth.currentUser
+
+        if (currentUser != null) {
+            val messageRoomListener = firebaseFirestore
                 .collection(messageRoomCollection)
-                .document(messageRoomId)
-                .collection(messageBubbleCollection)
-                .orderBy("messageBubbleTimeStamp", Query.Direction.ASCENDING)
+                .whereArrayContains("messageRoomParticipant", currentUser.uid)
                 .addSnapshotListener { snapshot, error ->
                     if (error != null) {
-                        close(error)
+                        trySend(ResponseMessage.Failed(error.message.toString().capitalizeEachWord()))
                         return@addSnapshotListener
                     }
 
                     if (snapshot != null) {
-                        val messageBubbleList = snapshot.documents.mapNotNull { messageBubbleSnapshot ->
-                            messageBubbleSnapshot.toObject(DataClassMessageBubble::class.java)
+                        val messageRoomList = snapshot.documents.mapNotNull { messageRoomSnapshot ->
+                            messageRoomSnapshot.toObject(DataClassMessageRoom::class.java)
                         }
-                        trySend(messageBubbleList)
+                        trySend(ResponseMessage.Success(
+                            successMessage = "Success",
+                            messageRoomList = messageRoomList
+                        ))
                     }
                 }
 
-            awaitClose { messageBubbleListener.remove() }
-        }.flowOn(Dispatchers.IO)
-    }
+            awaitClose { messageRoomListener.remove() }
+        } else {
+            trySend(ResponseMessage.Failed("Invalid Session"))
+            return@callbackFlow
+        }
+    }.flowOn(Dispatchers.IO)
+
+    fun getMessageBubble(messageRoomId: String): Flow<ResponseMessage> = callbackFlow {
+        val messageBubbleListener = firebaseFirestore
+            .collection(messageRoomCollection)
+            .document(messageRoomId)
+            .collection(messageBubbleCollection)
+            .orderBy("messageBubbleTimeStamp", Query.Direction.ASCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(ResponseMessage.Failed(error.message.toString().capitalizeEachWord()))
+                    return@addSnapshotListener
+                }
+
+                if (snapshot != null) {
+                    val messageBubbleList = snapshot.documents.mapNotNull { messageBubbleSnapshot ->
+                        messageBubbleSnapshot.toObject(DataClassMessageBubble::class.java)
+                    }
+                    trySend(ResponseMessage.Success(
+                        successMessage = "Success",
+                        messageBubbleList = messageBubbleList
+                    ))
+                }
+            }
+
+        awaitClose { messageBubbleListener.remove() }
+    }.flowOn(Dispatchers.IO)
 
     fun sendMessageBubble(
         messageRoomId: String,
         messageBubbleImage: String?,
         messageBubbleText: String
-    ): Flow<ResponseMessage> {
-        return flow {
-            try {
-                val currentUser = firebaseAuth.currentUser
+    ): Flow<ResponseMessage> = flow {
+        try {
+            val currentUser = firebaseAuth.currentUser
 
-                if (messageBubbleText.isBlank()) {
-                    emit(ResponseMessage.Failed("Message Cannot Be Empty"))
-                    return@flow
-                }
-
-                if (currentUser != null) {
-                    val messageBubbleId = firebaseFirestore
-                        .collection(messageRoomCollection)
-                        .document(messageRoomId)
-                        .collection(messageBubbleCollection)
-                        .document()
-                        .id
-
-                    val messageBubbleData = DataClassMessageBubble(
-                        messageBubbleId = messageBubbleId,
-                        messageBubbleOwner = currentUser.uid,
-                        messageBubbleImage = messageBubbleImage,
-                        messageBubbleText = messageBubbleText,
-                        messageBubbleTimeStamp = null
-                    )
-
-                    firebaseFirestore
-                        .collection(messageRoomCollection)
-                        .document(messageRoomId)
-                        .collection(messageBubbleCollection)
-                        .document(messageBubbleId)
-                        .set(messageBubbleData)
-                        .await()
-
-                    val messageRoomData = hashMapOf(
-                        "messageRoomText" to messageBubbleText,
-                        "messageRoomTimeStamp" to FieldValue.serverTimestamp()
-                    )
-
-                    firebaseFirestore
-                        .collection(messageRoomCollection)
-                        .document(messageRoomId)
-                        .set(messageRoomData, SetOptions.merge())
-                        .await()
-
-                    emit(ResponseMessage.Success("Message Has Been Sent"))
-                }
-            } catch (e: Exception) {
-                emit(ResponseMessage.Failed(e.message.toString().capitalizeEachWord()))
+            if (messageBubbleText.isBlank()) {
+                emit(ResponseMessage.Failed("Message Cannot Be Empty"))
+                return@flow
             }
-        }.flowOn(Dispatchers.IO)
-    }
+
+            if (currentUser != null) {
+                val messageBubbleId = firebaseFirestore
+                    .collection(messageRoomCollection)
+                    .document(messageRoomId)
+                    .collection(messageBubbleCollection)
+                    .document()
+                    .id
+
+                val messageBubbleData = DataClassMessageBubble(
+                    messageBubbleId = messageBubbleId,
+                    messageBubbleOwner = currentUser.uid,
+                    messageBubbleImage = messageBubbleImage,
+                    messageBubbleText = messageBubbleText,
+                    messageBubbleTimeStamp = null
+                )
+
+                firebaseFirestore
+                    .collection(messageRoomCollection)
+                    .document(messageRoomId)
+                    .collection(messageBubbleCollection)
+                    .document(messageBubbleId)
+                    .set(messageBubbleData)
+                    .await()
+
+                val messageRoomData = hashMapOf(
+                    "messageRoomText" to messageBubbleText,
+                    "messageRoomTimeStamp" to FieldValue.serverTimestamp()
+                )
+
+                firebaseFirestore
+                    .collection(messageRoomCollection)
+                    .document(messageRoomId)
+                    .set(messageRoomData, SetOptions.merge())
+                    .await()
+
+                emit(ResponseMessage.Success("Message Has Been Sent"))
+            }
+        } catch (e: Exception) {
+            emit(ResponseMessage.Failed(e.message.toString().capitalizeEachWord()))
+        }
+    }.flowOn(Dispatchers.IO)
 }

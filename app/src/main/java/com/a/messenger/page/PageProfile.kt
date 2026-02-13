@@ -8,12 +8,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -56,10 +58,13 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import coil3.compose.AsyncImage
 import com.a.messenger.action.ActionProfile
 import com.a.messenger.navigation.RoutePage
+import com.a.messenger.repository.DataClassUser
 import com.a.messenger.state.StateProfile
 import com.a.messenger.template.CustomConfirmationBottomSheet
 import com.a.messenger.template.CustomItemList
 import com.a.messenger.template.CustomListBottomSheet
+import com.a.messenger.template.CustomTextContent
+import com.a.messenger.template.CustomTextTitle
 import com.a.messenger.template.SimpleItemList
 import com.a.messenger.viewmodel.ViewModelProfile
 import com.xliiicxiv.tensor.template.HorizontalSpacer
@@ -103,6 +108,7 @@ fun PageProfile(
         onAction = onAction,
         snackBarHostState = snackBarHostState
     )
+
     LaunchedEffect(viewModel.snackBarMessage) {
         viewModel.snackBarMessage.collect { snackBarMessage ->
             snackBarHostState.showSnackbar(
@@ -267,6 +273,59 @@ private fun Content(
                     imageVector = Icons.Rounded.Edit,
                     contentDescription = null
                 )
+            }
+        }
+        VerticalSpacer()
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(generalPadding))
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                shape = MaterialTheme.shapes.small,
+                onClick = {  }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(generalPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CustomTextTitle(
+                        text = "Followers",
+                        isSingleLine = true
+                    )
+                    CustomTextContent(
+                        text = state.currentUserData?.userFollowing?.size.toString(),
+                        isSingleLine = true
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(2.5.dp))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                shape = MaterialTheme.shapes.small,
+                onClick = {  }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(generalPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CustomTextTitle(
+                        text = "Following",
+                        isSingleLine = true
+                    )
+                    CustomTextContent(
+                        text = state.currentUserData?.userFollowing?.size.toString(),
+                        isSingleLine = true
+                    )
+                }
             }
         }
         VerticalSpacer()

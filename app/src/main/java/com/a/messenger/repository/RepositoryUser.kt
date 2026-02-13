@@ -21,8 +21,7 @@ data class DataClassUser(
     val userName: String? = null,
     val userDisplay: String? = null,
     val userBio: String? = null,
-    val userFollowing: Int? = null,
-    val userFollowers: Int? = null
+    val userFollowing: List<String> = emptyList()
 )
 
 sealed class ResponseUser {
@@ -220,47 +219,68 @@ class RepositoryUser {
     fun checkFollowing(
         userId: String
     ): Flow<Boolean?> = callbackFlow {
-        try {
-            val currentUser = firebaseAuth.currentUser
+        val currentUser = firebaseAuth.currentUser
 
-            if (currentUser != null) {
-                firebaseFirestore
-                    .collection(userCollection)
-                    .whereEqualTo(FieldPath.documentId(), currentUser.uid)
-                    .limit(1)
-                    .get()
-                    .addOnSuccessListener { followingId ->
-                        if (!followingId.isEmpty) {
-                            trySend(true)
-                        } else {
-                            trySend(false)
-                        }
-                    }.addOnFailureListener {
+        if (currentUser != null) {
+            val isAlreadyFollowedListener = firebaseFirestore
+                .collection(userCollection)
+                .whereEqualTo(FieldPath.documentId(), currentUser.uid)
+                .whereArrayContains("userFollowing", userId)
+                .limit(1)
+                .addSnapshotListener { snapshot, error ->
+                    if (error != null) {
                         trySend(null)
+                        close(error)
+                        return@addSnapshotListener
                     }
-            } else {
-                trySend(null)
-            }
-        } catch (e: Exception) {
+
+                    if (snapshot != null) {
+                        val isFollowing = !snapshot.isEmpty
+                        trySend(isFollowing)
+                    }
+                }
+
+            awaitClose { isAlreadyFollowedListener.remove() }
+        } else {
             trySend(null)
         }
     }.flowOn(Dispatchers.IO)
 
-    fun addFollowing(
+    fun setFollowing(
         userId: String
     ): Flow<ResponseUser> = flow {
-        val currentUser = firebaseAuth.currentUser
+        try {
+            val currentUser = firebaseAuth.currentUser
 
-        if (currentUser != null) {
-            firebaseFirestore
-                .collection(userCollection)
-                .document(currentUser.uid)
-                .update("userFollowing", FieldValue.arrayUnion(userId))
-                .await()
+            if (currentUser != null) {
+                val getFollowedList = firebaseFirestore
+                    .collection(userCollection)
+                    .document(currentUser.uid)
+                    .get()
+                    .await()
 
-            emit(ResponseUser.Success("Followed"))
-        } else {
-            emit(ResponseUser.Failed("Invalid Session"))
+                val followingList = getFollowedList.get("userFollowing") as? List<String> ?: emptyList()
+
+                if (followingList.contains(userId)) {
+                    firebaseFirestore
+                        .collection(userCollection)
+                        .document(currentUser.uid)
+                        .update("userFollowing", FieldValue.arrayRemove(userId))
+                        .await()
+                } else {
+                    firebaseFirestore
+                        .collection(userCollection)
+                        .document(currentUser.uid)
+                        .update("userFollowing", FieldValue.arrayUnion(userId))
+                        .await()
+                }
+
+                emit(ResponseUser.Success("Followed"))
+            } else {
+                emit(ResponseUser.Failed("Invalid Session"))
+            }
+        } catch (e: Exception) {
+            emit(ResponseUser.Failed(e.message.toString().capitalizeEachWord()))
         }
     }.flowOn(Dispatchers.IO)
 }

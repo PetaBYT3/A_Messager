@@ -6,6 +6,7 @@ import com.a.messenger.action.ActionMessageBubble
 import com.a.messenger.repository.RepositoryMessage
 import com.a.messenger.repository.RepositoryUser
 import com.a.messenger.repository.ResponseMessage
+import com.a.messenger.repository.ResponseUser
 import com.a.messenger.state.StateMessageBubble
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,7 @@ class ViewModelMessageBubble(
     val state = _state.onStart {
         getMessageSender()
         getMessageBubble()
+        checkFollowing()
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -44,12 +46,20 @@ class ViewModelMessageBubble(
         }
     }
 
+    private fun checkFollowing() {
+        viewModelScope.launch {
+            repositoryUser.checkFollowing(
+                userId = _state.value.messageRoomSenderId
+            ).collect { checkFollowingResult ->
+                _state.update { it.copy(isMessageRoomSenderFollowed = checkFollowingResult) }
+            }
+        }
+    }
+
     private fun getMessageBubble() {
         viewModelScope.launch {
-            repositoryMessage.getMessageBubble(
-                messageRoomId = _state.value.messageRoomId
-            ).collect { getMessageBubbleResult ->
-                _state.update { it.copy(messageBubbleList = getMessageBubbleResult) }
+            repositoryMessage.getMessageBubble(_state.value.messageRoomId).collect { response ->
+                _state.update { it.copy(messageBubbleResponse = response) }
             }
         }
     }
@@ -62,11 +72,31 @@ class ViewModelMessageBubble(
                     messageRoomSenderId = actionMessageBubble.messageRoomSenderId
                 ) }
             }
+            ActionMessageBubble.ButtonFollow -> {
+                buttonFollow()
+            }
             is ActionMessageBubble.TextFieldMessageBubbleText -> {
                 _state.update { it.copy(textFieldMessageText = actionMessageBubble.messageBubbleText) }
             }
             ActionMessageBubble.ButtonSendMessageBubble -> {
                 buttonSendMessageBubble()
+            }
+        }
+    }
+
+    private fun buttonFollow() {
+        viewModelScope.launch {
+            repositoryUser.setFollowing(
+                userId = _state.value.messageRoomSenderId
+            ).collect { setFollowingResult ->
+                when (setFollowingResult) {
+                    is ResponseUser.Success -> {
+                        _snackBarMessage.emit(setFollowingResult.successMessage)
+                    }
+                    is ResponseUser.Failed -> {
+                        _snackBarMessage.emit(setFollowingResult.failedMessage)
+                    }
+                }
             }
         }
     }
